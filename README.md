@@ -2,15 +2,19 @@
 
 ---
 
-**This project will be a web application where the user can track the migration patterns of sea turtles, or something along those lines.**
+**This project will be a web application where the user can track the migration patterns of sea turtles, or something along those lines. Why this? I fucking love sea turtles... big time**
 
-Importantly: None of this will be written by AI. Not that I am against AI. I just want to sharpen my programming skills, not solely prompting skills. I am not capable of building this without AI. I will use AI to coach me (i.e., discuss what to do in the file, and possibly provide psuedocode if needed). 
+**Importantly:** None of this will be written by AI. Not that I am against AI. I just want to sharpen my programming skills, not solely prompting skills. I am not capable of building this without AI. I will use AI to coach me (i.e., discuss what to do in the file, and possibly provide psuedocode if needed). 
 
 I will also be building this in the terminal using NeoVim, which I am completely new to. So this will be fun :/
+
+I'll also be using TypeScript since I've only used JS in the past. 
 
 ---
 
 ## Documenting my steps
+
+### Setting up
 
 Doing this through terminal, so first I connect my GitHub and establish an SSH connection. 
 
@@ -28,7 +32,28 @@ Now I add this file and push it, this readme being the initial commit.
 `cd ~/Documents/sea-turtle-tracker/` 
 `git add README.md`
 `git commit -m "initial commit: readme`
-`git push origin main`
+
+Now, I am used to running `git push origin main` at this point, but the repository isn't established yet. 
+
+Instead, I run `gh repo create sea-turtle-tracker --public --source=. --push`
+
+### Milestone 1: Establishing Stack and Getting Data**
+
+After creating this repo and pushing, I installed Claude Github so claude can see my repository. 
+
+Now, onto the first milestone which is establishing a stack and getting data. Here is what Claude recommended 
+to use a stack after I gave it some discussion.
+
+**Stack**: 
+- Frontend: React + Vite + TypeScript. Mapping will be done with MapLibre GL JS (free, no API key required) via react-map-gl, and deck.gl later if you want animated tracks. Vite is simple and fast, and it's what most teams use for SPAs. I'd skip Next.js, since you don't need server rendering here.
+- Backend: Node + Fastify (or Express) + TypeScript, with Zod to validate data. It serves a small REST API.
+- Database: PostgreSQL with PostGIS. Tracks are geospatial points over time, and PostGIS lets you query "turtles within this region" or "distance traveled" in SQL. This is the choice that makes the project feel real on a resume. Use Drizzle or Prisma as the data layer.
+- Data ingestion: a Node script that pulls from a public dataset (Movebank or OBIS-SEAMAP), cleans it and loads it into Postgres.
+- AI/agent layer (milestone 4): the Anthropic SDK with tool use. An agent that can query your API ("where did turtle X travel in 2023?") and summarize or explain it. Later, an MCP server exposing my data is a good practice
+- Tooling: Docker Compose for Postgres/PostGIS, Vitest for tests, GitHub Actions for CI. Start as a single repo with client/ and server/ folders.
+
+
+
 
 
 
