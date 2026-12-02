@@ -37,20 +37,37 @@ Now, I am used to running `git push origin main` at this point, but the reposito
 
 Instead, I run `gh repo create sea-turtle-tracker --public --source=. --push`
 
-### Milestone 1: Establishing Stack and Getting Data**
+### Milestone 1: Establishing Stack and Getting Data
 
 After creating this repo and pushing, I installed Claude Github so claude can see my repository. 
 
 Now, onto the first milestone which is establishing a stack and getting data. Here is what Claude recommended 
 to use a stack after I gave it some discussion.
 
-**Stack**: 
-- Frontend: React + Vite + TypeScript. Mapping will be done with MapLibre GL JS (free, no API key required) via react-map-gl, and deck.gl later if you want animated tracks. Vite is simple and fast, and it's what most teams use for SPAs. I'd skip Next.js, since you don't need server rendering here.
-- Backend: Node + Fastify (or Express) + TypeScript, with Zod to validate data. It serves a small REST API.
-- Database: PostgreSQL with PostGIS. Tracks are geospatial points over time, and PostGIS lets you query "turtles within this region" or "distance traveled" in SQL. This is the choice that makes the project feel real on a resume. Use Drizzle or Prisma as the data layer.
-- Data ingestion: a Node script that pulls from a public dataset (Movebank or OBIS-SEAMAP), cleans it and loads it into Postgres.
-- AI/agent layer (milestone 4): the Anthropic SDK with tool use. An agent that can query your API ("where did turtle X travel in 2023?") and summarize or explain it. Later, an MCP server exposing my data is a good practice
-- Tooling: Docker Compose for Postgres/PostGIS, Vitest for tests, GitHub Actions for CI. Start as a single repo with client/ and server/ folders.
+**Stack, proposed by Claude**: 
+> - Frontend: React + Vite + TypeScript. Mapping will be done with MapLibre GL JS (free, no API key required) via react-map-gl, and deck.gl later if you want animated tracks. Vite is simple and fast, and it's what most teams use for SPAs. I'd skip Next.js, since you don't need server rendering here.
+> - Backend: Node + Fastify (or Express) + TypeScr ipt, with Zod to validate data. It serves a small REST API.
+> - Database: PostgreSQL with PostGIS. Tracks are geospatial points over time, and PostGIS lets you query "turtles within this region" or "distance traveled" in SQL. This is the choice that makes the project feel real on a resume. Use Drizzle or Prisma as the data layer.
+> - Data ingestion: a Node script that pulls from a public dataset (Movebank or OBIS-SEAMAP), cleans it and loads it into Postgres.
+> - AI/agent layer (milestone 4): the Anthropic SDK with tool use. An agent that can query your API ("where did turtle X tral in 2023?") and summarize or explain it. Later, an MCP server exposing my data is a good practice
+> - Tooling: Docker Compose for Postgres/PostGIS, Vitest for tests, GitHub Actions for CI. Start as a single repo with client/ and server/ folders.
+
+**Data**:
+Claude's recommendation is to start small, this has a lot to do with licensing conflicts as well. One small set I know I can use without an licensing problems is the Dryad Dataset of [green turtle satellite tracks from Gorgona National Natural Park, Colombia](https://datadryad.org/dataset/doi:10.5061/dryad.8gtht773c). [Here](data/Amorocho_et_al_raw_argos,csv) is the dataset. 
+
+This is a good start, since I want to start simple. The main intent of this project--at least in its early-to-mid stages, is to learn, not to go for anything crazy.
+
+Claude also referenced a backup, for later. It is a more comprehensive set, called **Movebank open study of Mediterranean Loggerheads**. The link Claude gave is bogus though. Since I'm not going with it now, I'll find it later. 
+
+ 
+> Avoid for now: OBIS-SEAMAP. It has lots of turtle data, but licences vary and you can't redistribute downloads unless they're CC0, which is risky for a public portfolio repo. -- Claude. 
+
+Yeah, we will see. If the data is good, I think I'll be fine. Half kidding. Time will tell. Lol.  
+
+**Now, time to take a look at this DATA!** -- commit point
+
+
+
 
 
 
