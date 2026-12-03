@@ -101,6 +101,38 @@ This initial set will be structured using two tables:
 Now I need to draft the schemas. I'll use Prisma, even though it doesn't support PostGIS's geography type.
 That's ok, because Claude said I can use Prisma's raw SQL option (`$queryRaw` and `$executeRaw`). 
 
+This is my first project on this macbook, so I need to go ahead and install node, docker desktop, and primsa
+
+`>> brew install node`
+
+```
+>> mkdir server && cd server
+>> npm init -y
+>> npm install -D prisma typescript
+>> npm install @prisma/client
+>> npx prisma init
+```
+---
+PROBLEM: Prisma version 8.0.0.rc.39 (very new) is WACK. So I'm going to list the 7.x versions and tell Claude to pick
+the one it recommends for me (the one it is most familiar with, the most stable release of 7.x)
+
+listing the versions: `>> npm view prisma versions --json | grep '"7\.'`
+
+I am going to use version 7.10.1, it's the newest stable release (not dev or integration)
+```
+npm install -D prisma@7.10.1
+npm install @prisma/client@7.10.1
+```
+Now I have to delete the pisma.config.ts file that the new version made and confirm the version
+```
+rm ~/documents/sea-turtle-tracker/server/prisma.config.ts
+npx prisma --version
+```
+Good to go problem solved amigo
+--- 
+
+
+
 
 
 
