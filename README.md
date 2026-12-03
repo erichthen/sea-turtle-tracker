@@ -103,9 +103,8 @@ That's ok, because Claude said I can use Prisma's raw SQL option (`$queryRaw` an
 
 This is my first project on this macbook, so I need to go ahead and install node, docker desktop, and primsa
 
-`>> brew install node`
-
 ```
+>> brew install node
 >> mkdir server && cd server
 >> npm init -y
 >> npm install -D prisma typescript
@@ -113,7 +112,7 @@ This is my first project on this macbook, so I need to go ahead and install node
 >> npx prisma init
 ```
 ---
-PROBLEM: Prisma version 8.0.0.rc.39 (very new) is WACK. So I'm going to list the 7.x versions and tell Claude to pick
+**PROBLEM:** Prisma version 8.0.0.rc.39 (very new) is WACK. So I'm going to list the 7.x versions and tell Claude to pick
 the one it recommends for me (the one it is most familiar with, the most stable release of 7.x)
 
 listing the versions: `>> npm view prisma versions --json | grep '"7\.'`
@@ -127,9 +126,29 @@ Now I have to delete the pisma.config.ts file that the new version made and conf
 ```
 rm ~/documents/sea-turtle-tracker/server/prisma.config.ts
 npx prisma --version
+npx prisma init
+```  
+
+One more thing is all the BS agent helper files that prisma init created that I did not in fact ask for...
+I need to be more careful with `git add .`, because I added all that bullshit to the commit. oops.
+
 ```
+rm -rf server/.agents server/.claude server/.windsurf server/.cursor server/skills-lock.json
+cd ~/documents/sea-turtle-tracker/
+printf '.agents/\n.claude/\n.windsurf/\n.cursor/\nskills-lock.json\n' >> server/.gitignore
+git commit --amend --no-edit
+git push origin main
+
+```
+
 Good to go problem solved amigo
---- 
+
+---
+
+
+
+
+
 
 
 
