@@ -10,6 +10,8 @@ I will also be building this in the terminal using NeoVim, which I am completely
 
 I'll also be using TypeScript since I've only used JS in the past. 
 
+I will also be personally documenting this whole process in this file (written by yours truly)
+
 ---
 
 ## Documenting my steps
@@ -53,7 +55,7 @@ to use a stack after I gave it some discussion.
 > - Tooling: Docker Compose for Postgres/PostGIS, Vitest for tests, GitHub Actions for CI. Start as a single repo with client/ and server/ folders.
 
 **Data**:
-Claude's recommendation is to start small, this has a lot to do with licensing conflicts as well. One small set I know I can use without an licensing problems is the Dryad Dataset of [green turtle satellite tracks from Gorgona National Natural Park, Colombia](https://datadryad.org/dataset/doi:10.5061/dryad.8gtht773c). [Here](data/Amorocho_et_al_raw_argos,csv) is the dataset. 
+Claude's recommendation is to start small, this has a lot to do with licensing conflicts as well. One small set I know I can use without an licensing problems is the Dryad Dataset of [green turtle satellite tracks from Gorgona National Natural Park, Colombia](https://datadryad.org/dataset/doi:10.5061/dryad.8gtht773c). [Here](data/Amorocho_et_al_raw_argos.csv) is the dataset. 
 
 This is a good start, since I want to start simple. The main intent of this project--at least in its early-to-mid stages, is to learn, not to go for anything crazy.
 
@@ -66,9 +68,38 @@ Yeah, we will see. If the data is good, I think I'll be fine. Half kidding. Time
 
 **Now, time to take a look at this DATA!** -- commit point
 
+**The data has 7 columns: tag_id, lc (Argos quality class: 3, 2, 1, 0, A, B, Z), lat, lon, dateCOT (like 6/29/2012 8:23, Colombia time), ccl (shell length in cm) and ms_id (the turtle's number in the paper).**
 
+Observations (made by both Claude and myself): 
+ - Turtles stay close to home, within 150km of the Gorgona Island
+ - Quality is pretty low. 62% of the rows are class B, which has no accuracy estimate, and one is class Z (erroneous). Claude pointed out that some consecutive points imply impossible speeds *(these aren't the sea turtles from Surf's Up, after all)*
+ - The dates need to be parsed and stored as UTC, since they come as US-format text in UTC-5
+ - There are no missing values, duplicates, or antimeridian crossings
 
+---
 
+**Structuring the data**
+This initial set will be structured using two tables:
+
+**Table 1: Turtles** (10 rows)
+
+- `id bigint` generated as an identity, primary key
+- `tag_id text` unique, not null - tag's id from the csv, but separate from key as a design choice
+- `ccl_cm numeric` shell length in cm
+- `ms_id integer` turtle's number in the paper
+
+**Table 2: Fixes (about 542 after dropping Z-grade rows)**
+
+- `id bigint` generated as identity, primary key
+- `turtle_id bigint` points to id column of turtles table (foreign key)
+- `lc text, not null` The Argos quality class: [3,2,1,0,A,B]
+- `location geography(Point, 4326)` meaning, points on map, and GPS standard longitude,latitude order
+- `recorded_at timestamptz, not null` the moment of the fix, stored in UTC
+
+---
+
+Now I need to draft the schemas. I'll use Prisma, even though it doesn't support PostGIS's geography type.
+That's ok, because Claude said I can use Prisma's raw SQL option (`$queryRaw` and `$executeRaw`). 
 
 
 
