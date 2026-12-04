@@ -171,3 +171,43 @@ A schema.prisma has three kinds of blocks:
 1. `generator`: says what code to build from the schema. I'm keeping the version init generated for me
 2. `datasource`: says which database type to use (in this case, it's `postgresql`)
 3. `model`: one per table, lines formatted as `name Type attributes`
+
+Schema has now been built and verified.
+
+One last thing with this prisma setup is I noticed dotenv/config is imported in the [prisma config](server/prisma.config.ts)
+file but it is not in package.json. One thing claude taught me is while I was thinking of manually adding dotenv to package.json, since it is already in node_modules. however this is not a good practice and I should always run the command to install it and automatically update node_modules (if needed), package.json and package-lock.json. This is the command:
+
+`>> cd server && npm i -D dotenv`  
+
+I was not familiar with the -D option, it is short for --save-dev, and it records the package under devDependencies in the package file, meaning it is not needed at runtime in production. nice.
+
+---
+
+### Docker setup
+
+**Docker will run postgres in a container, so I don't install a databse on my macbook**  
+The first step is to make the compose file.  
+
+I need to overwrite the DATABASE_URL in .env from what prisma init generated (which is prisma's local development db on my mac, to a docker address)  
+
+The format for this URL is something I need to know:  
+>DATABASE_URL="postgresql://USER:PASSWORD@HOST:PORT/DATABASE"
+
+1. Overwrite Prisma's existing DATABASE_URL with the one of docker format above with actual values
+2. write the docker compose file, which is going to be a small yaml file that says which image to run, which login to use, and which port to open.  
+
+- validate the compose file: `>> docker compose config`
+- start the shit up: `>> docker compose up -d`
+- fetch process status: `>> docker compose ps`
+- make sure PostGIS is recognized: `>> docker compose exec db psql -U turtle -d turtles -c "SELECT name FROM pg_available_extensions WHERE name = 'postgis';"`
+
+---
+
+### The first migration
+
+1. Validate the schema: `>>cd server && npx prisma validate`
+2. Connect to the DB: `npx prisma migrate dev --create-only --name init`  
+
+**Note**: had to run `npx prisma migrate reset` at this point because prisma spotted the db extensions created by the postgis/postgis image and did not see them created in the migrations (because its empty)  
+
+1.
