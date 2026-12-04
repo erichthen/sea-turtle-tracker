@@ -1,13 +1,32 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider   = "postgresql"
+  extensions = [postgis]
+}
+
+model Turtle {
+  id    BigInt @id @default(autoincrement())
+  tagId String @unique @map("tag_id")
+  cclCm Float? @map("ccl_cm")
+  msId  Int?   @map("ms_id")
+  fixes Fix[]
+
+  @@map("turtles")
+}
+
+model Fix {
+  id         BigInt                                @id @default(autoincrement())
+  turtleId   BigInt                                @map("turtle_id")
+  turtle     Turtle                                @relation(fields: [turtleId], references: [id])
+  lc         String
+  // PostGIS point will store in x, y convention (longitude, then latitude)
+  location   Unsupported("geography(Point, 4326)")
+  recordedAt DateTime                              @map("recorded_at") @db.Timestamptz(6)
+
+  @@index([turtleId])
+  @@map(["fixes"])
 }

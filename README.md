@@ -4,11 +4,13 @@
 
 **This project will be a web application where the user can track the migration patterns of sea turtles, or something along those lines. Why this? I fucking love sea turtles... big time**
 
-**Importantly:** None of this will be written by AI. Not that I am against AI. I just want to sharpen my programming skills, not solely prompting skills. I am not capable of building this without AI. I will use AI to coach me (i.e., discuss what to do in the file, and possibly provide psuedocode if needed). 
+**Importantly:** None of this will be written by AI. Not that I am against AI. I just want to sharpen my programming skills, not solely prompting skills. I am not capable of building this without AI. I will use AI to coach me (i.e., discuss what to do in the file, and possibly provide psuedocode if needed).
+
+So this is not going to be some grand creation. It's going to be ass, to be honest. The point isn't to build something grand, it is to learn (holy cope). I'll likely employ agents later in the build to make it cool tho.
 
 I will also be building this in the terminal using NeoVim, which I am completely new to. So this will be fun :/
 
-I'll also be using TypeScript since I've only used JS in the past. 
+I'll also be using TypeScript since I've only used JS in the past  
 
 I will also be personally documenting this whole process in this file (written by yours truly)
 
@@ -18,7 +20,7 @@ I will also be personally documenting this whole process in this file (written b
 
 ### Setting up
 
-Doing this through terminal, so first I connect my GitHub and establish an SSH connection. 
+Doing this through terminal, so first I connect my GitHub and establish an SSH connection.
 
 `brew install gh`
 `gh auth login`
@@ -27,26 +29,27 @@ I don't want to go through a long setup process with NeoVim, so I am going to us
 
 `git clone https://github.com/LazyVim/starter ~/.config/nvim`
 
-Then I ran the commands they provided in the setup guide. 
+Then I ran the commands they provided in the setup guide.
 
-Now I add this file and push it, this readme being the initial commit. 
+Now I add this file and push it, this readme being the initial commit.
 
-`cd ~/Documents/sea-turtle-tracker/` 
+`cd ~/Documents/sea-turtle-tracker/`
 `git add README.md`
 `git commit -m "initial commit: readme`
 
-Now, I am used to running `git push origin main` at this point, but the repository isn't established yet. 
+Now, I am used to running `git push origin main` at this point, but the repository isn't established yet.
 
 Instead, I run `gh repo create sea-turtle-tracker --public --source=. --push`
 
 ### Milestone 1: Establishing Stack and Getting Data
 
-After creating this repo and pushing, I installed Claude Github so claude can see my repository. 
+After creating this repo and pushing, I installed Claude Github so claude can see my repository.
 
-Now, onto the first milestone which is establishing a stack and getting data. Here is what Claude recommended 
+Now, onto the first milestone which is establishing a stack and getting data. Here is what Claude recommended
 to use a stack after I gave it some discussion.
 
-**Stack, proposed by Claude**: 
+**Stack, proposed by Claude**:
+>
 > - Frontend: React + Vite + TypeScript. Mapping will be done with MapLibre GL JS (free, no API key required) via react-map-gl, and deck.gl later if you want animated tracks. Vite is simple and fast, and it's what most teams use for SPAs. I'd skip Next.js, since you don't need server rendering here.
 > - Backend: Node + Fastify (or Express) + TypeScr ipt, with Zod to validate data. It serves a small REST API.
 > - Database: PostgreSQL with PostGIS. Tracks are geospatial points over time, and PostGIS lets you query "turtles within this region" or "distance traveled" in SQL. This is the choice that makes the project feel real on a resume. Use Drizzle or Prisma as the data layer.
@@ -55,14 +58,13 @@ to use a stack after I gave it some discussion.
 > - Tooling: Docker Compose for Postgres/PostGIS, Vitest for tests, GitHub Actions for CI. Start as a single repo with client/ and server/ folders.
 
 **Data**:
-Claude's recommendation is to start small, this has a lot to do with licensing conflicts as well. One small set I know I can use without an licensing problems is the Dryad Dataset of [green turtle satellite tracks from Gorgona National Natural Park, Colombia](https://datadryad.org/dataset/doi:10.5061/dryad.8gtht773c). [Here](data/Amorocho_et_al_raw_argos.csv) is the dataset. 
+Claude's recommendation is to start small, this has a lot to do with licensing conflicts as well. One small set I know I can use without an licensing problems is the Dryad Dataset of [green turtle satellite tracks from Gorgona National Natural Park, Colombia](https://datadryad.org/dataset/doi:10.5061/dryad.8gtht773c). [Here](data/Amorocho_et_al_raw_argos.csv) is the dataset.
 
 This is a good start, since I want to start simple. The main intent of this project--at least in its early-to-mid stages, is to learn, not to go for anything crazy.
 
-Claude also referenced a backup, for later. It is a more comprehensive set, called **Movebank open study of Mediterranean Loggerheads**. The link Claude gave is bogus though. Since I'm not going with it now, I'll find it later. 
+Claude also referenced a backup, for later. It is a more comprehensive set, called **Movebank open study of Mediterranean Loggerheads**. The link Claude gave is bogus though. Since I'm not going with it now, I'll find it later.
 
- 
-> Avoid for now: OBIS-SEAMAP. It has lots of turtle data, but licences vary and you can't redistribute downloads unless they're CC0, which is risky for a public portfolio repo. -- Claude. 
+> Avoid for now: OBIS-SEAMAP. It has lots of turtle data, but licences vary and you can't redistribute downloads unless they're CC0, which is risky for a public portfolio repo. -- Claude.
 
 Yeah, we will see. If the data is good, I think I'll be fine. Half kidding. Time will tell. Lol.  
 
@@ -70,11 +72,12 @@ Yeah, we will see. If the data is good, I think I'll be fine. Half kidding. Time
 
 **The data has 7 columns: tag_id, lc (Argos quality class: 3, 2, 1, 0, A, B, Z), lat, lon, dateCOT (like 6/29/2012 8:23, Colombia time), ccl (shell length in cm) and ms_id (the turtle's number in the paper).**
 
-Observations (made by both Claude and myself): 
- - Turtles stay close to home, within 150km of the Gorgona Island
- - Quality is pretty low. 62% of the rows are class B, which has no accuracy estimate, and one is class Z (erroneous). Claude pointed out that some consecutive points imply impossible speeds *(these aren't the sea turtles from Surf's Up, after all)*
- - The dates need to be parsed and stored as UTC, since they come as US-format text in UTC-5
- - There are no missing values, duplicates, or antimeridian crossings
+Observations (made by both Claude and myself):
+
+- Turtles stay close to home, within 150km of the Gorgona Island
+- Quality is pretty low. 62% of the rows are class B, which has no accuracy estimate, and one is class Z (erroneous). Claude pointed out that some consecutive points imply impossible speeds *(these aren't the sea turtles from Surf's Up, after all)*
+- The dates need to be parsed and stored as UTC, since they come as US-format text in UTC-5
+- There are no missing values, duplicates, or antimeridian crossings
 
 ---
 
@@ -99,7 +102,7 @@ This initial set will be structured using two tables:
 ---
 
 Now I need to draft the schemas. I'll use Prisma, even though it doesn't support PostGIS's geography type.
-That's ok, because Claude said I can use Prisma's raw SQL option (`$queryRaw` and `$executeRaw`). 
+That's ok, because Claude said I can use Prisma's raw SQL option (`$queryRaw` and `$executeRaw`).
 
 This is my first project on this macbook, so I need to go ahead and install node, docker desktop, and primsa
 
@@ -111,6 +114,7 @@ This is my first project on this macbook, so I need to go ahead and install node
 >> npm install @prisma/client
 >> npx prisma init
 ```
+
 ---
 **PROBLEM:** Prisma version 8.0.0.rc.39 (very new) is WACK. So I'm going to list the 7.x versions and tell Claude to pick
 the one it recommends for me (the one it is most familiar with, the most stable release of 7.x)
@@ -118,11 +122,14 @@ the one it recommends for me (the one it is most familiar with, the most stable 
 listing the versions: `>> npm view prisma versions --json | grep '"7\.'`
 
 I am going to use version 7.10.1, it's the newest stable release (not dev or integration)
+
 ```
 npm install -D prisma@7.10.1
 npm install @prisma/client@7.10.1
 ```
+
 Now I have to delete the pisma.config.ts file that the new version made and confirm the version
+
 ```
 rm ~/documents/sea-turtle-tracker/server/prisma.config.ts
 npx prisma --version
@@ -139,21 +146,28 @@ printf '.agents/\n.claude/\n.windsurf/\n.cursor/\nskills-lock.json\n' >> server/
 git commit --amend --no-edit
 git push origin main
 
+mv prisma7.config.ts prisma.config.ts
+
 ```
 
 Good to go problem solved amigo
 
 ---
+**Note on Prisma** since the last time I used it was a while ago in my backend class. So I am noting what I am learning and being refreshed on. This information is from claude and put into my own words.
 
+It is an **object relational mapper** (ORM) that resides in between the typescript and the database.  
 
+It is used in three stages:
 
+1. Describe the tables in [schema.prisma](server/prisma/schema.prisma): a plain text blueprint of the data
+2. Migrate: this is where prisma compares the blueprint in the schema to the real database and writes SQL to make them match. Each change is saved as a numbered file in [/migrations](server/prisma/migrations/), so the DB's history lives in git
+3. Generate the client: prisma builds a typescript library from the blueprint, so later the code can write `prisma.turtle.findmany()` with autocomplete and type-checking, instead of hand-written SQL.
 
+The project config holds the settings, and the .env holds the secret address of the DB (info needed to access it)
 
+**More on [schema.prisma](server/prisma/schema.prisma):**  
+A schema.prisma has three kinds of blocks:
 
-
-
-
-
-
-
-
+1. `generator`: says what code to build from the schema. I'm keeping the version init generated for me
+2. `datasource`: says which database type to use (in this case, it's `postgresql`)
+3. `model`: one per table, lines formatted as `name Type attributes`
