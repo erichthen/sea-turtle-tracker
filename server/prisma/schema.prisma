@@ -1,6 +1,7 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider        = "prisma-client"
+  output          = "../generated/prisma"
+  previewFeatures = ["postgresqlExtensions"]
 }
 
 datasource db {
@@ -28,5 +29,5 @@ model Fix {
   recordedAt DateTime                              @map("recorded_at") @db.Timestamptz(6)
 
   @@index([turtleId])
-  @@map(["fixes"])
+  @@map("fixes")
 }
