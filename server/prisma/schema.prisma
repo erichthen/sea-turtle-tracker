@@ -28,6 +28,7 @@ model Fix {
   location   Unsupported("geography(Point, 4326)")
   recordedAt DateTime                              @map("recorded_at") @db.Timestamptz(6)
 
+  @@index([location], type: Gist, map: "fixes_location_gist_idx")
   @@index([turtleId])
   @@map("fixes")
 }

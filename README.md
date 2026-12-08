@@ -210,4 +210,34 @@ The format for this URL is something I need to know:
 
 **Note**: had to run `npx prisma migrate reset` at this point because prisma spotted the db extensions created by the postgis/postgis image and did not see them created in the migrations (because its empty)  
 
-1.
+`>> cd server && npx prisma migrate dev`
+`>> npx prisma migrate status` --> up to date with schema, good to go.
+
+**One adjustment**: we need an index so a query like 'fixes inside this map rectangle' doesn't require a sequential scan. PostGIS uses a generalized search tree (GiST) for spatial data.
+
+I don't want to edit the migration file though, I will do another migration
+
+`>> npx prisma migrate dev --create-only --name add_fixes_location_gist`
+
+And then put this line into the generated sql file:
+
+`CREATE INDEX "fixes_location_gist_idx" ON "fixes" USING GIST ("location");`
+
+Once that is in the file, I need to run `npx prisma migrate dev` to apply it
+
+Problem: I was asked for a name, meaning prisma detected a difference between the schema and the db.
+
+Claude gave me this command to see what prisma wants to change:
+`npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script`
+
+The output is `DROP INDEX "fixes_location_gist_idx`. Prisma wants to do this because the schema doesn't declare it.
+Prisma supports GiST indexes in the schema, including on `unsupported` columns, with `@@index`.
+
+So I need to go into the fixes model in the schema and add an `@@index` on `location` with `type: Gist` and `map: "fixes_location_gist_idx` so the name matches what is in the database.
+
+`@@index([location], type: Gist, map: "fixes_location_gist_idx")` >> this gets added to fixes in the [schema](server/prisma/schema.prisma)
+Now, I run that big migrate diff command again, and there is no output, so my schema, migrations, and database all agree, and we are done with the database layer.
+
+---
+
+## Phase 2: Writing the Ingestion Script
