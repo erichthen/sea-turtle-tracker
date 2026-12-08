@@ -241,3 +241,20 @@ Now, I run that big migrate diff command again, and there is no output, so my sc
 ---
 
 ## Phase 2: Writing the Ingestion Script
+
+### Pipeline of ingestion (plan, from claude)
+
+>1. Parse the data by reading the CSV using `csv-parse` so everything arrives as strings
+>2. Validate and clean with **Zod**. One schema per row that coerces `lat/lon/ccl/ms_id` to numbers, rejects out of range coordinates and drops `lc=Z`. Log how many rows dropped and why.
+>3. Convert the date by using `dateCOT` which is US-formatted text in UTC-5. Parse it explicitly (month/day/year, hour, minute) and add 5 hours to get UTC. **Tip from claude**: avoid `new Date(12/08/2020...)` as it silently uses my laptops timezone and parses inconsistently. Also check the file for 12 vs 24 hr times and for seconds before I write the parser
+>4. Load (turn the flat csv into the two tables described in the schema) - upsert turtles by `tag_id` through Prisma (the 10 turtles carry `ccl` and `ms_id`), keep a map of `tag_id -> id`, then insert fixes
+
+#### 1.1 Precautions
+
+**If the script is ran twice, fixes will duplicate**. An `INSERT` just adds a row. The database only refuses a new row if it breaks a rule, like the unique constraint on `turtles.tag_id`. But right now the `fixes` model has no such rule.
+
+One option is to truncate first: start the script by wiping all rows from the fixes table, then insert everything fresh. This is a blunt tool though, it wipes everything including data from other sources I might include later. And a failure after the delete leaves me with an empty table unless it's all in one transaction.
+
+So the better option is to make a unique constraint combined with an `ON CONFLICT DO NOTHING` sql statement.
+
+**The constraint**: a unique rule on `(turtle_id, recorded_at)` says *a given turtle*
