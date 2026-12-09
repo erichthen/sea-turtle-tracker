@@ -249,7 +249,7 @@ Now, I run that big migrate diff command again, and there is no output, so my sc
 >3. Convert the date by using `dateCOT` which is US-formatted text in UTC-5. Parse it explicitly (month/day/year, hour, minute) and add 5 hours to get UTC. **Tip from claude**: avoid `new Date(12/08/2020...)` as it silently uses my laptops timezone and parses inconsistently. Also check the file for 12 vs 24 hr times and for seconds before I write the parser
 >4. Load (turn the flat csv into the two tables described in the schema) - upsert turtles by `tag_id` through Prisma (the 10 turtles carry `ccl` and `ms_id`), keep a map of `tag_id -> id`, then insert fixes
 
-#### 1.1 Precautions
+#### 1.1 Prep  
 
 **If the script is ran twice, fixes will duplicate**. An `INSERT` just adds a row. The database only refuses a new row if it breaks a rule, like the unique constraint on `turtles.tag_id`. But right now the `fixes` model has no such rule.
 
@@ -257,4 +257,40 @@ One option is to truncate first: start the script by wiping all rows from the fi
 
 So the better option is to make a unique constraint combined with an `ON CONFLICT DO NOTHING` sql statement.
 
-**The constraint**: a unique rule on `(turtle_id, recorded_at)` says *a given turtle*
+**The constraint**: a unique rule on `(turtle_id, recorded_at)` says *a given turtle can only have one fix at a given moment*. Doing this is more robust because it is safe for re-runs, it can only add new rows if the CSV grows, and it doesn't delete anything. So the fixes model in the [schema](server/prisma/schema.prisma) is where I will write the unique constraint on those two fields.
+
+Add `tsx` as a dev dependency and csv-parse and zod as runtime dependencies:
+
+`>> cd server && npm install csv-parse zod`
+`>>npm install -D tsx`
+
+Add an ingest script in server/package.json so I can run it with `npm run ingest`.
+
+This gets added in the scripts object: `"ingest": "tsx scripts/ingest.ts"`
+
+#### 1.1 Writing the file
+
+First, I need to read and parse the csv. Writing this myself with the help of google so will set tasks.
+
+1. Read the CSV, parse it, print the row count and the first two rows. This is done by importing fs and csv-parse/sync, and calling the `readFileSync` method of the fs module, passing in a relative path to the csv, and an encoding format (utf-8). Then, I need to pass that string into `parse(<string>, columns: true)` (columnns option because I want it to use the first line as column names, so each row becomes an object (`{ tag_id: "...", lat: "...", ...}`)).
+
+I did some eda and found that there are no empty columns, 543 rows, and here is the output from the line:
+`rows.slice(0, 2).forEach(r => console.log(r));` where rows is from the `parse()` call:
+
+> ```
+> 543 rows
+> First row:
+> {
+>   tag_id: '22130b',
+>   lc: 'A',
+>   lat: '2.966',
+>   lon: '-78.174',
+>   dateCOT: '6/20/2012 22:21',
+>   ccl: '61',
+>   ms_id: '10'
+> }
+> ```
+
+Now, I need to use Zod. Why? `parse()` returns rows of strings with no guarantees. These fields need to be validated and assigned a type, using a Zod schema. TypeScript can't help, because types are checked and inferred at compile time, but my data arrives at runtimne from the file. Zod is used to close that gap, where I describe what a valid row looks like and Zod checks each real row against it at runtime.
+
+I HAVE DECIDED TO MAKE SEPARATE MARKDOWN FILES IN A DOCUMENTATION FOLDER. Working with Zod at this step in the script is going to have [its own file](documents/zod.md). Cheers.
